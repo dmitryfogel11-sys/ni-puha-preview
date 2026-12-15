@@ -109,11 +109,12 @@ function detail(row,pay=false){
  }
 }
 function render(){
- list.classList.remove('registry');list.replaceChildren();$('#summary').replaceChildren();$('h1').textContent=page?pages[page]:'Заказы на сертификаты';
+ list.classList.remove('registry','profiles');list.replaceChildren();$('#summary').replaceChildren();$('h1').textContent=page?pages[page]:'Заказы на сертификаты';
  document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',page===i));
  $('#tools').style.display=page<2?'flex':'none';
  const paid=rows.filter(r=>r.token);
  $('#add').textContent=page===4?'＋ Новая запись':'＋ Новый заказ';
+ if(page===5)return profile();
  if(page===4)return calendar();
  if(page===1)return registry(paid);
  if(!page)summary(paid);
@@ -162,8 +163,10 @@ if(demo){
 if(location.search.includes('certificates'))page=1;
 pages.push('Записи');icons.push('M3 5h18v16H3z M7 2v6 M17 2v6 M3 11h18 M8 15h3');
 if(location.search.includes('calendar'))page=4;
+pages.push('Клиенты');icons.push('M4 21v-2a7 6 0 0 1 16 0v2 M16 7a4 4 0 1 1-8 0a4 4 0 1 1 8 0');
+if(location.search.includes('clients'))page=5;
 pages.forEach((label,i)=>{
- const b=btn($('nav'),label,()=>{page=i;scope=filter=0;$('input').value='';render()});
+ const b=btn($('nav'),label,()=>{person=null;page=i;scope=filter=0;$('input').value='';render()});
  b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[i]+'"/></svg>');
 });
 $('#mode').textContent=demo?'Демо · вымышленные заказы':'Локальная база';
@@ -235,7 +238,7 @@ function newOrder(){
  };
 }
 
-$('#add').onclick=()=>page===4?editBooking():newOrder();
+$('#add').onclick=()=>page===5?editClient(directory.find(c=>c.id===person)):page===4?editBooking():newOrder();
 let appointments=[],dateSelected=today(),sourceSelected='Все';
 const statuses=['Записан','Был','Отмена','Не пришёл'];
 const sources=['DIKIDI','Telegram','Вручную'];
@@ -295,6 +298,120 @@ function calendar(){
    const group=period.filter(x=>x.source===src);
    el(list,'p',src+' · записей '+group.length+' · визитов '+group.filter(r=>r.status==='Был').length);
  }
+}
+
+let directory=[],person=null;
+if(demo){
+ const past=[-61,-31].map((offset,i)=>({id:100+i,label:'Мария · SET M',clock:'18:30',date:shift(today(),offset),source:'DIKIDI',status:'Был'}));
+ appointments.push(...past);
+ const client={id:'01',name:'Мария',phone:'+7 ••• ••• 12 34',tg:'@maria_demo',source:'По рекомендации',referral:'Пригласила Анна · скидка на первый визит использована',note:'Удобно по будням после 18:00. Напомнить о записи накануне.',links:[{role:'recipient',ref:'4581'},{role:'buyer',ref:'4577'},...[100,101,2].map(ref=>({role:'visit',ref}))]};
+ directory=[client,...['Ольга','Елена','Анна'].map((name,i)=>({id:'0'+(i+2),name,source:'DIKIDI',links:[],phone:'',tg:'',referral:'',note:''}))];
+ rows[4].details.buyer='Мария';
+ if(location.search.includes('clients'))person=client.id;
+}
+const linked=(c,role,ref)=>c.links.some(l=>l.role===role&&l.ref===ref);
+function profile(){
+ list.classList.add('profiles');
+ const c=directory.find(x=>x.id===person);
+ $('#add').textContent=c?'Изменить':'＋ Новый клиент';
+ $('#tools').style.display=c?'none':'flex';
+ $('h1').textContent=c?'Карточка клиента':'Клиенты';
+ if(!c){
+   const q=$('input[type=search]').value.trim().toLowerCase();
+   const items=directory.filter(x=>[x.name,x.phone,x.tg,x.id].some(v=>v.toLowerCase().includes(q)));
+   $('#tabs').replaceChildren();el($('#tabs'),'b','Найдено · '+items.length);
+   if(!items.length)el(list,'p','Создай карточку или измени запрос.');
+   for(const x of items){
+     const b=btn(list,'',()=>{person=x.id;render();scrollTo(0,0)},'slot');
+     el(b,'b',x.name);el(b,'span',x.phone||x.tg||'№ '+x.id.slice(0,8));el(b,'span','→')
+   }
+   return
+ }
+ const visits=appointments.filter(a=>linked(c,'visit',a.id)).sort((a,b)=>(b.date+b.clock).localeCompare(a.date+a.clock));
+ const done=visits.filter(x=>x.status==='Был');
+ const paid=rows.filter(r=>r.token&&linked(c,'buyer',r.id));
+ const gifts=rows.filter(r=>r.token&&linked(c,'recipient',r.id));
+ const remain=gifts.filter(active).reduce((s,r)=>s+left(r),0);
+ const top=el(list,'div','','spread');
+ btn(top,'← Все клиенты',()=>{person=null;render()});
+ btn(top,'Связать записи и заказы',()=>attach(c));
+ const hero=el(list,'div','','clienthero');
+ el(hero,'div',c.name[0].toUpperCase(),'initial');
+ const who=el(hero,'div');el(who,'h2',c.name);el(who,'small',[c.phone,c.tg].filter(Boolean).join(' · ')||'Контакты не указаны');
+ el(hero,'span',c.source||'Источник не указан');
+ const stats=el(list,'div','','metrics');
+ for(const [label,n] of [['Визиты',done.length],['Остаток сеансов',remain],['Покупки',price(paid.reduce((s,r)=>s+r.details.amount,0))]]){
+   const cell=el(stats,'div');el(cell,'small',label);el(cell,'b',n)
+ }
+ const grid=el(list,'div','','clientgrid');
+ function block(title){const card=el(grid,'article');el(card,'h2',title);return card}
+ const benefits=block('Сертификаты и абонементы');
+ for(const r of gifts){
+   const b=btn(benefits,'',()=>detail(r),'holding');
+   el(b,'b','SET '+r.details.set+' · № '+r.id+' ↗');
+   el(b,'small',expired(r)?'Срок истёк':'Осталось '+left(r)+' из '+r.details.count+' · '+(r.expires?'до '+day(r.expires):'без ограничения срока'));
+   const bar=el(b,'div','','segments');
+   for(let i=0;i<r.details.count;i++)el(bar,'i','',i<left(r)?'available':'')
+ }
+ if(!gifts.length)el(benefits,'p','Пока нет выданных сертификатов');
+ const log=block('История визитов');
+ if(done.length)el(log,'small','Первый · '+day(done.at(-1).date)+'   /   Последний · '+day(done[0].date));
+ for(const a of visits){
+   const b=btn(log,'',()=>editBooking(a),'spread');el(b,'span',day(a.date)+' · '+a.clock);el(b,'span',a.status,'badge '+(a.status==='Был'?'paid':''));
+   el(b,'small',a.label+' · '+a.source)
+ }
+ if(!visits.length)el(log,'p','Нет привязанных записей');
+ const records=block('Покупки');
+ for(const r of paid)btn(records,'№ '+r.id+' · SET '+r.details.set+' · '+price(r.details.amount)+' ↗',()=>detail(r));
+ if(!paid.length)el(records,'p','Нет оплаченных заказов');
+ const note=block('Заметки Александры');
+ el(note,'p',c.note||'Нет заметок');el(note,'b','Приведи подругу');el(note,'p',c.referral||'Нет отметок');
+}
+async function storeClient(c,save,error){
+ save.disabled=true;
+ try{
+   if(demo){
+     c.id??=String(directory.length+1).padStart(2,'0');
+     directory=[c,...directory.filter(x=>x.id!==c.id)];person=c.id;
+   }
+   modal.close();await load()
+ }catch(e){error.textContent=e.message;save.disabled=false}
+}
+function editClient(c){
+ openCard(c?'Изменить карточку':'Новый клиент');
+ if(demo)el(info,'small','Демо · только вымышленные данные');
+ const draft=c?{...c}:{links:[]};
+ for(const [key,label,max] of [['name','Имя',60],['phone','Телефон',35],['tg','Telegram',50],['source','Как узнали о студии',60],['referral','Приведи подругу · участие и скидка',100],['note','Заметки Александры',800]]){
+   const field=el(el(info,'label',label),key==='note'?'textarea':'input');field.name=key;field.maxLength=max;field.value=draft[key]??='';field.oninput=()=>draft[key]=field.value.trim()
+ }
+ const error=el(info,'p','','error');
+ const save=btn(info,'Сохранить',()=>{
+   if(!draft.name){error.textContent='Укажи имя';return}
+   storeClient(draft,save,error)
+ },'primary')
+}
+function attach(c){
+ openCard('Связи · '+c.name);
+ el(info,'p','Отметь только подтверждённые совпадения. У подарка покупатель и получатель могут отличаться.');
+ const search=el(info,'input');search.placeholder='Имя, дата или номер';
+ const options=el(info,'div','','options');
+ const links=[...c.links];
+ function option(role,ref,label){
+   const box=el(options,'label');
+   const pick=el(box,'input');pick.type='checkbox';pick.checked=linked(c,role,ref);
+   const other=directory.find(x=>x.id!==c.id&&linked(x,role,ref));
+   pick.disabled=!!other;
+   box.append(label+(other?' · уже связано с '+other.name:''));
+   pick.onchange=()=>{if(pick.checked)links.push({role,ref});else links.splice(links.findIndex(x=>x.role===role&&x.ref===ref),1)}
+ }
+ for(const a of appointments)option('visit',a.id,day(a.date)+' '+a.clock+' · '+a.label);
+ for(const r of rows){
+   option('buyer',r.id,'№ '+r.id+' · покупатель · '+r.details.buyer);
+   option('recipient',r.id,'№ '+r.id+' · получатель · '+r.details.recipient)
+ }
+ search.oninput=()=>{for(const box of options.children)box.hidden=!box.textContent.toLowerCase().includes(search.value.toLowerCase())};
+ const error=el(info,'p','','error');
+ const save=btn(info,'Сохранить связи',()=>storeClient({...c,links},save,error),'primary')
 }
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});load();

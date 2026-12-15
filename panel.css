@@ -59,3 +59,18 @@ body.v1:has(.registry) #summary button>*{margin:0}
 .caltools,.week,.slot{display:flex;align-items:center;gap:8px;margin:15px 0;flex-wrap:wrap}.caltools input,.caltools select,.caltools button{margin:0;padding:10px;border:1px solid #edd2ba;border-radius:12px;background:#fff6e9;color:#581927;font:600 14px Manrope,Arial;width:auto}
 .week{flex-wrap:nowrap;gap:4px}.week button{flex:1;min-width:0;background:#faeee2;padding:8px 0}.week .selected{background:#69182e;color:white}.week b{font-size:21px}.slot{display:grid;grid-template-columns:auto 1fr auto;text-align:left;width:100%;border:1px solid #ecd8c5;margin:8px 0;gap:20px}.slot div{overflow-wrap:anywhere;min-width:0}.slot b{font-size:18px}.slot small{margin-top:1px}
 @media(max-width:900px){body aside nav button{font-size:clamp(8px,2.4vw,11px)}.slot{padding:9px;gap:8px}.slot b{font-size:14px}.caltools input{max-width:160px}.week small{font-size:11px}.slot .badge{font-size:10px}.caltools{gap:4px}}
+body.v1 #list.profiles{background:none;border:none;padding:0;overflow:visible}
+.profiles .spread{margin-bottom:12px}.profiles .spread button{padding:8px;color:#75142b}
+.clienthero{display:flex;gap:20px;align-items:center;color:#fff4e7;background:radial-gradient(ellipse at top right,#91384b,transparent 65%),#5e1025;border-radius:21px;padding:24px 30px}
+.clienthero h2{font:600 40px var(--serif);overflow-wrap:anywhere}.clienthero div{min-width:0;overflow-wrap:anywhere}
+.initial{display:grid;place-items:center;background:#ffedd9;color:#69172a;font:600 38px var(--serif);width:68px;height:68px;flex:none;border-radius:50%}
+.clienthero span{margin-left:auto;color:#ffdfac;overflow-wrap:anywhere}
+.metrics,.clientgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.metrics div,.clientgrid article{border-radius:18px;border:1px solid #ecd8c6;padding:16px 22px;background:#fffaf4;min-width:0;overflow-wrap:anywhere}
+.metrics b{font-size:26px}.metrics small{margin:0 0 4px}
+.clientgrid{grid-template-columns:1fr 1fr;align-items:start}
+.clientgrid h2{font:600 28px var(--serif);margin-bottom:10px}
+.clientgrid .spread,.holding{width:100%;text-align:left;padding:10px 2px;margin:0;border-top:1px solid #f2e0d3;border-radius:0;flex-wrap:wrap}
+.clientgrid .spread small{width:100%}.clientgrid p{white-space:pre-wrap}
+#info textarea{width:100%;border:1px solid #dcbca7;border-radius:10px;font:inherit;padding:10px}#info .options{max-height:32vh;overflow:auto}#info .options label[hidden]{display:none}
+@media(max-width:900px){.clientgrid{grid-template-columns:1fr}.clienthero{padding:15px;gap:12px;flex-wrap:wrap}.clienthero h2{font-size:30px}.clienthero span{width:100%;font-size:12px}.initial{width:49px;height:49px;font-size:27px}.metrics{gap:6px;grid-template-columns:.8fr 1.2fr 1fr}.metrics div{padding:12px 7px}.metrics small{font-size:10px}.metrics b{font-size:15px}.profiles .spread button{font-size:12px;padding:3px}.clientgrid article{padding:15px}.clientgrid h2{font-size:24px}body aside nav button{font-size:clamp(8px,2.15vw,11px);min-width:0}body aside nav{flex-wrap:nowrap}}
