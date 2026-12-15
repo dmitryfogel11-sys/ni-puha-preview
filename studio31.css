@@ -312,3 +312,5 @@ body.v10-home .header .head-inner :is(.nav-start,.tablet-start),body.flow:not(.t
  .duo36 div+div{border-left:1px solid #dcb298}
  .duo36 div b{display:block;white-space:nowrap;font:700 clamp(24px,7vw,32px)/1.25 var(--sans);letter-spacing:-.04em;margin-bottom:4px;color:#831c3d}
 }
+
+@media(max-width:950px){html body footer.footer a.back34{display:none!important}}
