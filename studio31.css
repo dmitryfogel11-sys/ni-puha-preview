@@ -304,3 +304,11 @@ body.v10-home .header .head-inner :is(.nav-start,.tablet-start),body.flow:not(.t
  #gift .gc .gc-line>div{min-height:56px;padding-bottom:4px}
  #gift .gc .gc-cost{padding-block:5px}
 }
+@media(max-width:950px){
+ .home-feed .friend33.duo36{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:14px 0;background:linear-gradient(120deg,#fffaf1,#ffe6d3);border:1px solid #e8c3a6;border-radius:22px;padding:19px 0 21px;box-shadow:0 6px 24px #69142509}
+ .duo36>strong{grid-column:1/-1;padding-left:6%;font-size:clamp(24px,6.9vw,32px)}
+ .duo36 svg{position:absolute;right:6%;top:18px;width:42px;color:#891f3d}
+ .duo36 div{align-self:start;padding:0 10%;font:500 clamp(13px,3.5vw,16px)/1.4 var(--sans);text-wrap:balance}
+ .duo36 div+div{border-left:1px solid #dcb298}
+ .duo36 div b{display:block;white-space:nowrap;font:700 clamp(24px,7vw,32px)/1.25 var(--sans);letter-spacing:-.04em;margin-bottom:4px;color:#831c3d}
+}
