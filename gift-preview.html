@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+
+<html lang="ru"><head><link rel="stylesheet" href="fonts.css?v=3235"><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="#4a101f" name="theme-color"/><title>Подарок · Ни пуха ни пера</title><link href="assets/feather.svg" rel="icon"/><link rel="stylesheet" href="petals.css?v=3235"><link rel="stylesheet" href="gift.css?v=3235"><link rel="stylesheet" href="mobile.css?v=3235"><link rel="stylesheet" href="studio31.css?v=3235"></head>
+<body><header class="header"><a class="to-top" href="index.html#home" aria-label="На главную"></a><a class="return" href="index.html#price">← Услуги и цены</a><a class="brand" href="index.html"><img alt="Перо" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGZpbGw9Im5vbmUiIGhlaWdodD0iNDUiIHN0cm9rZT0iIzcwMWQzMyIgc3Ryb2tlLXdpZHRoPSIxLjIiIHZpZXdCb3g9IjAgMCA1MCA1MCIgd2lkdGg9IjQ1Ij48cGF0aCBkPSJNOCA0NVEyNCAyMSA0MyA0TTE1IDM1QzUgMTUgMjkgNCA0MyA0QzQ2IDI1IDI5IDM3IDE1IDM1TTIwIDI5TDE4IDE2TTI2IDIzTDI3IDEwTTIwIDI5TDM0IDI3TTI5IDE5TDM5IDE2Ij48L3BhdGg+PC9zdmc+"/><span>Ни пуха ни пера<small>СТУДИЯ ЛАЗЕРНОЙ ЭПИЛЯЦИИ</small></span></a></header><main>
+<section id="order"><div class="catalog">
+
+<div class="hero keepsake"></div>
+<p id="caption">Пример оформления</p><h2>Выбери комплекс</h2><div class="tiles"></div>
+<p class="note">Скидка 10% до 15.01.2027 включительно</p>
+</div><form autocomplete="off">
+<h2 class="wide">Оформление подарка</h2><label hidden>Комплекс<select name="set"><option value="">Выбери SET</option></select></label>
+<div class="wide bill"><span id="summary">Выбери комплекс</span><output aria-live="polite">—</output></div>
+<div class="wide note" id="name-rule">Введи имена без фамилий. Например, Виктор и Алиса.</div>
+<label>Твоё имя<input maxlength="24" autocapitalize="words" autocorrect="off" spellcheck="false" name="buyer" placeholder="Дмитрий" aria-describedby="name-rule buyer-error" required><span class="error" id="buyer-error" aria-live="polite"></span></label>
+<label>Имя получателя<input maxlength="24" autocapitalize="words" autocorrect="off" spellcheck="false" name="recipient" placeholder="Александра" aria-describedby="name-rule recipient-error" required><span class="error" id="recipient-error" aria-live="polite"></span></label>
+<output class="wide" id="display-name" aria-live="polite" hidden></output><div class="wide compose">
+<div><label for="message">Твоё поздравление</label>
+<select id="templates" aria-label="Выбрать шаблон поздравления">
+<option value="">Шаблоны</option><option value="care">С любовью и заботой о тебе!</option><option value="birthday">С днём рождения!</option><option value="year">С Новым годом!</option><option value="joy">Пусть каждый день приносит радость!</option></select></div>
+<textarea id="message" rows="2" maxlength="64" placeholder="Напиши пару тёплых слов" aria-describedby="wishInfo"></textarea>
+<span id="wishInfo">0 / 64</span><input name="greeting" type="hidden" value="none">
+</div>
+<fieldset class="wide methods"><legend>Способ оплаты</legend><label><input type="radio" name="payment" value="transfer" required><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v14H2zM2 10h20M6 15h4"/></svg>Перевод<i aria-hidden="true"></i></label><label><input type="radio" name="payment" value="cash" required><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6h20v12H2zM5 12h.2M19 12h.2M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>Наличные<i aria-hidden="true"></i></label></fieldset>
+<p class="wide guidance" aria-live="polite"></p>
+<label class="wide"><input type="checkbox" name="consent" required> Согласен на обработку персональных данных для оформления заявки</label>
+<div class="wide note" role="status">Предпросмотр. Заявка не отправится, деньги не спишутся.</div>
+<button type="submit" class="wide" disabled>Оформить заказ <span>→</span></button>
+<button type="button" class="wide sample">Как проходит оплата?</button>
+</form></section>
+<section id="courses" hidden><small>Скидки до 25% · по 15 января 2027 включительно</small><h1>Абонементы</h1>
+<p>Выбери комплекс и сравни стоимость курса</p><div id="tabs"></div><p id="zones"></p><div id="levels"></div><p id="compare" aria-live="polite"></p>
+<p class="note">Срок использования уточни у Александры до оплаты.</p><a href="https://t.me/byNipuxaNipera_laser">Задать вопрос Александре →</a></section>
+<section id="contact" hidden>
+<small></small><h1 tabindex="-1"></h1>
+<p class="receipt"></p>
+<ol>
+<li><strong>Свяжись с Александрой</strong><span>Напиши в Telegram или позвони и назови номер заявки.</span></li>
+<li><strong></strong><span></span></li>
+<li><strong>Получи персональную ссылку</strong><span></span></li>
+</ol>
+<div class="channels">
+<a class="action" href="https://t.me/byNipuxaNipera_laser" target="_blank" rel="noopener noreferrer">Telegram ↗︎</a>
+<a href="https://dikidi.ru/2139200" target="_blank" rel="noopener noreferrer">DIKIDI · запись ↗︎</a>
+<button id="max" type="button">MAX · поиск по номеру телефона<br><span>Скопировать номер</span></button>
+<a href="tel:+79296893610">+7 929 689-36-10</a>
+</div>
+<div id="maxHint" aria-live="polite"></div>
+<button type="button" class="sample" hidden>← Вернуться к анкете</button>
+<p class="note"></p>
+</section></main><script src="names.js?v=3235"></script><script src="gift.js?v=3235"></script><script src="studio31.js?v=3235"></script></body></html>
