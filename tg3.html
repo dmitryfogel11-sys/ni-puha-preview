@@ -1,0 +1,66 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Телеграм · Демонстрация</title>
+<style>
+*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;background:#f7efe7;min-height:100dvh;font:16px Arial,sans-serif;color:#162126}
+main{width:min(100%,402px);height:min(100dvh,844px);display:flex;flex-direction:column;background:radial-gradient(circle at 20% 20%,#f6efba,transparent 50%),linear-gradient(125deg,#9ed79e,#d6edb4 60%,#84c798);overflow:hidden}
+@media(min-width:480px){main{border:7px solid #261b20;border-radius:40px;box-shadow:0 20px 48px #49112424}}
+header,footer{background:#f6fcf4ed;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;text-align:center}header small{display:block;color:#6e7974;margin-top:3px}header i{font:34px Arial;color:#1683e5}header span{border-radius:50%;background:#751834;padding:9px;color:white;font:italic 19px Georgia}
+section{flex:1;overflow:auto;padding:10px;background-image:radial-gradient(#31775718 1px,transparent 1.3px);background-size:18px 18px}
+p{width:max-content;max-width:94%;margin:6px 0;padding:10px 13px;border-radius:17px 17px 17px 5px;background:white;line-height:1.35;white-space:pre-line;box-shadow:0 1px 2px #194b2520}
+.out{margin-left:auto;background:#e4ffcf;border-radius:17px 17px 5px 17px}
+time{float:right;font-size:11px;color:#708874;margin:7px 0 0 10px}
+aside{margin:6px auto 16px;background:#46784666;border-radius:20px;color:white;text-align:center;font-size:13px;padding:5px 11px;width:max-content}
+footer{color:#78898a;font-size:22px;gap:10px}footer div{flex:1;text-align:left;border-radius:24px;background:white;font-size:16px;padding:11px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:9px 7px 24px;background:#d5dbe1}button{border:0;background:white;box-shadow:0 1px 1px #0003;border-radius:10px;min-height:48px;padding:4px 0;font:500 clamp(13px,4vw,16px) Arial;cursor:pointer}button:active{background:#c5e7ff}button:last-child:nth-child(odd){grid-column:1/-1}
+nav{max-height:48dvh;overflow:auto}button{min-height:40px;font-size:clamp(12px,3.5vw,15px)}section{scrollbar-width:thin}footer div{font-size:14px}button.wide{grid-column:1/-1}nav button:last-child:nth-child(odd){grid-column:auto}nav button.wide:last-child{grid-column:1/-1}</style><main><header><i>‹</i><div><b>Ни пуха ни пера | Ассистент</b><small>бот</small></div><span>Н</span></header><section><aside>Демо · без сохранения</aside><div id="chat"></div></section><footer>＋<div>Выбери кнопку ниже</div>⌨</footer><nav></nav></main>
+<script>const data=
+{"home":{"text":"Ни пуха ни пера · Меню\nВыбери раздел на клавиатуре 👇","buttons":["📅 Сегодня","📆 Завтра","🕊 Окна","💰 Финансы","📊 Статистика","👥 Клиенты","🎁 Сертификаты","⚙️ Настройки","✅ Визиты","💸 Расход","📈 Динамика","🎯 Цель"],"rows":[2,2,2,2,2,2]},"📅 Сегодня":{"text":"📅 Сегодня · Александра\n16.12 · Ни пуха ни пера\n\nВ расписании · 4   Загрузка · 43%\n10:00–11:00\n11:30–13:00 ✓\n14:00–15:00 ✓\n16:00–16:45\n\n🕊 Окна до конца дня\n15:00–16:00 · 60 мин\n16:45–20:00 · 195 мин\nПроверь перерывы в DIKIDI.\n\nПрогноз к вечеру · 5 000 ₽\nПо среднему чеку процедур за 30 дней.","buttons":["📅 Сегодня","📆 Завтра","🕊 Окна","💰 Финансы","📊 Статистика","👥 Клиенты","🎁 Сертификаты","⚙️ Настройки","✅ Визиты","💸 Расход","📈 Динамика","🎯 Цель"],"rows":[2,2,2,2,2,2]},"📆 Завтра":{"text":"📆 Завтра · 17.12\nЗаписей · 0","buttons":["📅 Сегодня","📆 Завтра","🕊 Окна","💰 Финансы","📊 Статистика","👥 Клиенты","🎁 Сертификаты","⚙️ Настройки","✅ Визиты","💸 Расход","📈 Динамика","🎯 Цель"],"rows":[2,2,2,2,2,2]},"🕊 Окна":{"text":"🕊 Окна до конца дня\n15:00–16:00 · 60 мин\n16:45–20:00 · 195 мин\nПроверь перерывы в DIKIDI.","buttons":["📅 Сегодня","📆 Завтра","🕊 Окна","💰 Финансы","📊 Статистика","👥 Клиенты","🎁 Сертификаты","⚙️ Настройки","✅ Визиты","💸 Расход","📈 Динамика","🎯 Цель"],"rows":[2,2,2,2,2,2]},"💰 Финансы":{"text":"💰 Сегодня · 16.12\nПроцедуры · 2 500 ₽\nСертификаты · 0 ₽\nВыручка · 2 500 ₽\nРасходы · 500 ₽\nДо налогов · 2 000 ₽\n\nС начала месяца\nПроцедуры · 2 500 ₽\nСертификаты · 10 000 ₽\nВыручка · 12 500 ₽\nРасходы · 500 ₽\nДо налогов · 12 000 ₽","buttons":["📅 Сегодня","📆 Завтра","🕊 Окна","💰 Финансы","📊 Статистика","👥 Клиенты","🎁 Сертификаты","⚙️ Настройки","✅ Визиты","💸 Расход","📈 Динамика","🎯 Цель"],"rows":[2,2,2,2,2,2]},"📊 Статистика":{"text":"📊 Месяц · 01.12–16.12\nВизитов · 3\nОтмен · 0\nНе пришли · 0\n\nВыручка · 12 500 ₽\nСредний чек процедур · 2 500 ₽\nПо учтённым оплатам.","buttons":["📅 Сегодня","📆 Завтра","🕊 Окна","💰 Финансы","📊 Статистика","👥 Клиенты","🎁 Сертификаты","⚙️ Настройки","✅ Визиты","💸 Расход","📈 Динамика","🎯 Цель"],"rows":[2,2,2,2,2,2]},"👥 Клиенты":{"text":"👥 Клиенты · 1 карточек\nС будущей записью · 0\nЗаписались снова · 0 из 1 с визитами\n\nБез следующей записи\n20–39 дней · 0\n40–59 дней · 0\n60 дней и больше · 0\n\nТолько визиты, связанные с карточками.","buttons":["📅 Сегодня","📆 Завтра","🕊 Окна","💰 Финансы","📊 Статистика","👥 Клиенты","🎁 Сертификаты","⚙️ Настройки","✅ Визиты","💸 Расход","📈 Динамика","🎯 Цель"],"rows":[2,2,2,2,2,2]},"🎁 Сертификаты":{"text":"🎁 Сертификаты · 01.12–16.12\nПродано · 1 на 10 000 ₽\nЖдут оплаты · 0\n\nДействуют · 1\nОсталось сеансов · 4\nИстекают за 7 дней · 0","buttons":["📅 Сегодня","📆 Завтра","🕊 Окна","💰 Финансы","📊 Статистика","👥 Клиенты","🎁 Сертификаты","⚙️ Настройки","✅ Визиты","💸 Расход","📈 Динамика","🎯 Цель"],"rows":[2,2,2,2,2,2]},"⚙️ Настройки":{"text":"⚙️ Уведомления · Москва\nУтро · 08:00 — вкл\nВечер · 21:00 — вкл\nИзменения — вкл\nОкна — вкл\nЗа 15 мин — вкл\nВоскресенье — вкл\n\n🔕 отключить   🔔 включить\nРабочий день · 10:00–20:00","buttons":["🔕 Утро","🔕 Вечер","🔕 Изменения","🔕 Окна","🔕 За 15 мин","🔕 Воскресенье","🔔 Включить всё","🔕 Выключить всё","← Главное меню"],"rows":[2,2,2,2,1]},"✅ Визиты":{"text":"✅ Визиты сегодня\nВыбери время. При совпадении времени проверь запись в CRM.","buttons":["10:00 · №1 · был?","11:30 · №2 · расчёт","14:00 · №3 · расчёт","← Главное меню"],"rows":[2,1,1]},"💸 Расход":{"text":"💸 Расход за 16.12 · выбери категорию","buttons":["Аренда","Расходники","Реклама","Сервисы","Прочие расходы","← Главное меню"],"rows":[2,2,1,1]},"📈 Динамика":{"text":"📈 Неделя · 10.12–16.12\nВыручка · 12 500 ₽\nК прошлым 7 дням · +12 500 ₽\nРасходы · 500 ₽\nДо налогов · 12 000 ₽\nПосещений · 2\n\n10.12   0 ₽\n11.12   0 ₽\n12.12   0 ₽\n13.12   0 ₽\n14.12   0 ₽\n15.12  ▰▰▰▰▰▰ 10 000 ₽\n16.12  ▰▰ 2 500 ₽","buttons":["📅 Сегодня","📆 Завтра","🕊 Окна","💰 Финансы","📊 Статистика","👥 Клиенты","🎁 Сертификаты","⚙️ Настройки","✅ Визиты","💸 Расход","📈 Динамика","🎯 Цель"],"rows":[2,2,2,2,2,2]},"🎯 Цель":{"text":"🎯 Цель · 12.2026\nВыручка · 12 500 ₽\nПлан · 30 000 ₽\n🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 41%\nОсталось · 17 500 ₽","buttons":["Задать цель","← Главное меню"],"rows":[1,1]},"attend":{"text":"16.12 · 10:00 · DIKIDI\nОтметить визит «Был»?\n\nПроверь данные перед сохранением.","buttons":["✅ Подтвердить · a918a6","Отмена","← Главное меню"],"rows":[1,1,1]},"settle":{"text":"16.12 · 11:30 · DIKIDI\nВыбери способ расчёта.","buttons":["💳 Учесть оплату","🎁 № 4581 · 4 ост.","← Главное меню"],"rows":[1,1,1]},"pass":{"text":"16.12 · 11:30 · DIKIDI\nСписать сеанс № 4581? Останется 3\n\nПроверь данные перед сохранением.","buttons":["✅ Подтвердить · 8f75b0","Отмена","← Главное меню"],"rows":[1,1,1]},"amount":{"text":"Оплата · 14:00\nВведи сумму в рублях.","buttons":["← Главное меню"],"rows":[1]},"methods":{"text":"Оплата · 14:00 · 2 500 ₽\nФизлицо 4% · ИП или организация 6%","buttons":["Перевод · 4%","Наличные · 4%","Перевод · 6%","Наличные · 6%","← Главное меню"],"rows":[2,2,1]},"approve":{"text":"Оплата · 14:00\n16.12 · 2 500 ₽\nПеревод · 4%\n\nПроверь данные перед сохранением.","buttons":["✅ Подтвердить · 3781a1","Отмена","← Главное меню"],"rows":[1,1,1]},"cost":{"text":"Расход · Аренда · 750 ₽","buttons":["Перевод","Наличные","← Главное меню"],"rows":[2,1]},"week":{"text":"📋 Итоги недели\n📈 Неделя · 10.12–16.12\nВыручка · 12 500 ₽\nК прошлым 7 дням · +12 500 ₽\nРасходы · 500 ₽\nДо налогов · 12 000 ₽\nПосещений · 2\n\n10.12   0 ₽\n11.12   0 ₽\n12.12   0 ₽\n13.12   0 ₽\n14.12   0 ₽\n15.12  ▰▰▰▰▰▰ 10 000 ₽\n16.12  ▰▰ 2 500 ₽","buttons":["📅 Сегодня","📆 Завтра","🕊 Окна","💰 Финансы","📊 Статистика","👥 Клиенты","🎁 Сертификаты","⚙️ Настройки","✅ Визиты","💸 Расход","📈 Динамика","🎯 Цель"],"rows":[2,2,2,2,2,2]}}
+const nav=document.querySelector('nav'),chat=document.querySelector('#chat'),home='← Главное меню';
+let selected='',kind='',value='',flags={};
+function show(key,title,custom){
+ const s=custom||data[key],section=chat.parentElement;
+ chat.replaceChildren();nav.replaceChildren();
+ for(const [i,t] of [title,s.text].entries()){
+  const p=document.createElement('p');p.textContent=t;if(!i)p.className='out';
+  const tm=document.createElement('time');tm.textContent=i?'14:08':'14:08 ✓✓';p.append(tm);chat.append(p);
+ }
+ let n=0;
+ for(const count of s.rows)for(let j=0;j<count;j++){
+   const text=s.buttons[n++],b=document.createElement('button');b.textContent=text;
+   if(count===1)b.className='wide';
+   b.onclick=()=>act(key,text);nav.append(b)
+ }
+ section.scrollTop=0;
+}
+function ask(key,title,text,buttons,rows){show(key,title,{text,buttons,rows})}
+function act(k,t){
+ if(t===home||t==='Отмена')return show('home',t);
+ if(t.startsWith('✅ Подтвердить'))return show('home',t,{...data.home,text:'✅ Демо · действие подтверждено.\nДанные не изменены.'});
+ if(t==='⚙️ Настройки'||k==='⚙️ Настройки'){
+  const s=data['⚙️ Настройки'],buttons=s.buttons.slice();
+  for(let i=0;i<6;i++)if(t===buttons[6]||t===buttons[7])flags[i]=t===buttons[7];else if(t.slice(3)===buttons[i].slice(3))flags[i]=!flags[i];
+  const lines=s.text.split('\n');
+  for(let i=0;i<6;i++)if(flags[i]){buttons[i]=buttons[i].replace('🔕','🔔');lines[i+1]=lines[i+1].replace('вкл','выкл')}
+  return ask('⚙️ Настройки',t,lines.join('\n'),buttons,s.rows);
+ }
+ if(data[t])return show(t,t);
+ if(k==='✅ Визиты'){
+  selected=t.slice(0,5);
+  if(selected==='10:00')return show('attend',t);
+  return selected==='11:30'?show('settle',t):ask('settle',t,'16.12 · 14:00 · DIKIDI\nВыбери способ расчёта.\nНет привязанного активного сертификата.',['💳 Учесть оплату',home],[1,1]);
+ }
+ if(t.includes('4581'))return show('pass',t);
+ if(k==='💸 Расход'||t==='💳 Учесть оплату'||t==='Задать цель'){
+   kind=k==='💸 Расход'?'Расход · '+t:t==='Задать цель'?'Цель месяца':'Оплата · '+selected;
+   return ask('sum',t,kind+'\nВыбери пример суммы. В боте сумма вводится вручную.',[...(kind.startsWith('Цель')?['30 000','60 000']:['750','2 500']),home],[2,1])
+ }
+ if(k==='sum'){
+  value=t+' ₽';
+  if(!kind.startsWith('Цель')){
+   const s=data[kind.startsWith('Расход')?'cost':'methods'];
+   return ask('method',t,kind+' · '+value,s.buttons,s.rows)
+  }
+ }
+ ask('confirm',t,kind+'\n'+value+(k==='method'?' · '+t:'')+'\nПроверь данные перед сохранением.',data.approve.buttons,[1,1,1])
+}
+show('home','/menu')
+</script></html>
