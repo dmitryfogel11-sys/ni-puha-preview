@@ -1,9 +1,8 @@
 'use strict';
 const $=s=>document.querySelector(s),demo=true;
-
-const pages=['Заказы','Сертификаты','Услуги и цены','Статистика'];
+const pages=['Заказы','Сертификаты','Услуги и цены','Финансы'];
 const icons=['M5 4h14v17H5z M9 2h6v4H9z M8 11h8M8 16h6','M2 7h20v4H2z M4 11v10h16V11 M12 7v14 M12 7Q1 5 7 2Q11 1 12 7Q13 1 17 2Q23 5 12 7','M3 4h18v16H3z M7 9h10M7 14h6','M4 4v16h17 M9 15v-4 M14 15V5 M19 15V8'];
-let page=6,filter=0,rows=[],request=0;
+let page=location.search.includes('finance')?3:6,filter=0,rows=[],request=0;
 const price=n=>n.toLocaleString('ru-RU')+' ₽';
 function el(parent,tag,text,cls){
  const n=document.createElement(tag);n.textContent=text??'';n.className=cls||'';parent.append(n);return n;
@@ -123,11 +122,7 @@ function render(){
  if(page===1)return registry(paid);
  if(!page)summary(paid);
  if(page===2){el(list,'p','Разовый визит · стоимость без скидок');link(list,'Открыть прайс студии ↗','index.html#price');link(list,'Сертификаты и абонементы ↗','index.html#gift');return}
- if(page===3){
-   for(const [s,items] of [['Получено',paid],['Перевод',paid.filter(r=>r.details.payment==='transfer')],['Наличные',paid.filter(r=>r.details.payment==='cash')],['Ожидают оплаты',rows.filter(r=>!r.token)]])
-     el(list,'h3',s+' · '+items.length+' · '+price(items.reduce((n,r)=>n+r.details.amount,0)));
-   return
- }
+ if(page===3){$('#add').textContent='＋ Операция';return finances()}
  const tabs=$('#tabs');tabs.replaceChildren();
  if(!page)['Все','Ожидают оплаты','Оплаченные'].forEach((s,i)=>btn(tabs,s+' ('+[rows.length,rows.length-paid.length,paid.length][i]+')',()=>{filter=i;render()},filter===i?'on':''));
  else el(tabs,'b','Выдано · '+paid.length);
@@ -244,7 +239,7 @@ function newOrder(){
  };
 }
 
-$('#add').onclick=()=>page===5?editClient(directory.find(c=>c.id===person)):page===4?editBooking():newOrder();
+$('#add').onclick=()=>page===3?operation():page===5?editClient(directory.find(c=>c.id===person)):page===4?editBooking():newOrder();
 let appointments=[],dateSelected=today(),sourceSelected='Все';
 const statuses=['Записан','Был','Отмена','Не пришёл'];
 const sources=['DIKIDI','Telegram','Вручную'];
@@ -655,6 +650,88 @@ function observe(data){
  }
  alerts=alerts.slice(0,20);prior=current;
 }
+const categories=['Процедура','Аренда','Расходники','Реклама','Сервисы','Прочие расходы'];
+let month=today().slice(0,7),cashbook=demo?[
+ {id:'a',category:'Процедура',date:today(),amount:250000,rate:4,method:'Перевод'},
+ {id:'b',category:'Расходники',date:today(),amount:85000,rate:0,method:'Наличные'}
+]:[];
+function operation(){
+ openCard('Новая операция');
+ el(info,'p','Вноси только фактические платежи. Оплаченные сертификаты уже учтены. Списание сеанса не приносит повторной оплаты.');
+ const category=selectBox(el(info,'label','Статья'),categories,categories[0]);
+ const date=el(el(info,'label','Дата'),'input');date.type='date';date.max=today();date.value=today();
+ const amount=el(el(info,'label','Сумма, ₽'),'input');amount.inputMode='decimal';
+ const method=selectBox(el(info,'label','Способ'),['Перевод','Наличные'],'Перевод');
+ const tax=el(info,'label','Плательщик');
+ const payer=selectBox(tax,['Физлицо · 4%','ИП или компания · 6%'],'Физлицо · 4%');
+ category.onchange=()=>tax.style.display=category.selectedIndex?'none':'block';
+ const error=el(info,'p','','error'),id=crypto.randomUUID();
+ const save=btn(info,'Сохранить операцию',async()=>{
+   const value=amount.value.trim().replace(',','.');
+   if(!/^\d{1,8}(\.\d{1,2})?$/.test(value)||+value<=0||!date.value||!date.checkValidity()){error.textContent='Проверь дату и сумму';return}
+   const item={id,date:date.value,amount:Math.round(+value*100),category:category.value,method:method.value,rate:category.selectedIndex?0:payer.selectedIndex?6:4};
+   save.disabled=true;
+   try{
+     if(demo)cashbook.unshift(item);
+     
+     month=item.date.slice(0,7);modal.close();await load()
+   }catch(e){save.disabled=false;error.textContent=e.message}
+ },'primary');
+}
+function voidEntry(r){
+ openCard('Отменить операцию?');
+ el(info,'p',day(r.date)+' · '+r.category+' · '+price(r.amount/100));
+ el(info,'small','Сумма исключится из расчётов. Запись останется в журнале.');
+ const b=btn(info,'Подтвердить отмену',async()=>{
+   b.disabled=true;
+   try{
+     if(demo)r.voided=1;
+     
+     modal.close();await load()
+   }catch(e){el(info,'p',e.message);b.disabled=false}
+ },'primary');
+}
+function finances(){
+ list.classList.add('overview');
+ const controls=el(list,'div','','caltools');
+ const field=el(controls,'input');field.type='month';field.max=today().slice(0,7);field.value=month;field.setAttribute('aria-label','Месяц');
+ field.onchange=()=>{if(field.value&&field.checkValidity()){month=field.value;render()}};
+ btn(controls,'Этот месяц',()=>{month=today().slice(0,7);render()});
+ btn(controls,hiddenMoney?'Показать суммы':'Скрыть суммы',()=>{hiddenMoney=!hiddenMoney;render()});
+ const gifts=[];
+ for(const r of rows.filter(r=>r.token)){
+   const at=r.history.find(e=>e.kind==='issue')?.at;
+   if(at)gifts.push({date:new Date(at.replace(' ','T')+'Z').toLocaleDateString('sv-SE',{timeZone:'Europe/Moscow'}),category:'Заказ №'+r.id,amount:Math.round(r.details.amount*100),rate:4,method:r.details.payment==='cash'?'Наличные':'Перевод'});
+ }
+ const journal=[...cashbook,...gifts].filter(x=>x.date.startsWith(month)).sort((a,b)=>b.date.localeCompare(a.date));
+ const active=journal.filter(x=>!x.voided);
+ const sum=fn=>active.filter(fn).reduce((s,x)=>s+x.amount,0);
+ const income=sum(x=>x.rate),expense=sum(x=>!x.rate),tax=Math.round(active.reduce((s,x)=>s+x.amount*x.rate,0)/100);
+ const fmt=n=>hiddenMoney?'••••':(n/100).toLocaleString('ru-RU')+' ₽';
+ const grid=el(list,'div','','daygrid');
+ function card(title,cls=''){const a=el(grid,'article','',cls);el(a,'h2',title);return a}
+ function line(a,label,n){const row=el(a,'div','','dayline');el(row,'span',label);el(row,'b',fmt(n))}
+ const hero=card('После расходов и НПД','wine');
+ el(hero,'strong',fmt(income-expense-tax));
+ el(hero,'p','Оценка за '+month.split('-').reverse().join('.'));
+ el(hero,'p','Поступления по заказам и вручную внесённые операции. Платежи из календаря не импортируются.');
+ const summary=card('Движение денег');
+ line(summary,'Поступления',income);line(summary,'Расходы',expense);line(summary,'Резерв НПД',tax);
+ el(summary,'small','4% для сертификатов и оплат физлиц, 6% для ИП и организаций. Без вычетов и проверки лимита. Сверяй с «Мой налог».');
+ const payments=card('Поступления');
+ line(payments,'Процедуры',sum(x=>x.rate&&x.id));line(payments,'Сертификаты и абонементы',sum(x=>!x.id));
+ for(const m of ['Наличные','Перевод'])line(payments,m,sum(x=>x.rate&&x.method===m));
+ const costs=card('Расходы');
+ for(const k of categories.slice(1))line(costs,k,sum(x=>x.category===k));
+ const log=el(list,'article');el(log,'h2','Журнал · '+journal.length);
+ if(!journal.length)el(log,'p','За выбранный месяц операций нет');
+ for(const x of journal){
+   const row=el(log,'div','','dayline');
+   el(row,'span',day(x.date)+' · '+x.category+' · '+x.method+(x.voided?' · отменено':''));
+   el(row,'b',hiddenMoney?'••••':(x.rate?'+':'−')+fmt(x.amount));
+   if(x.id&&!x.voided&&!hiddenMoney)btn(row,'Отменить',()=>voidEntry(x));
+ }
+}
 function overview(){
  list.classList.add('overview');
  const d=today(),clock=new Date().toLocaleTimeString('en-GB',{timeZone:'Europe/Moscow',hour:'2-digit',minute:'2-digit'});
@@ -684,6 +761,7 @@ function overview(){
  el(hero,'p',next?visitCode(next)+' · '+next.source:'Проверь календарь и подключение источников');
  btn(hero,'Открыть календарь →',()=>calendarDay(next?.date||d),'primary');
  const cash=card('Заказы на сертификаты');
+ btn(cash,'Финансы студии →',()=>go(3));
  const pending=rows.filter(r=>!r.token);
  const sum=arr=>arr.reduce((s,r)=>s+r.details.amount,0);
  const money=n=>hiddenMoney?'••••':price(n);
@@ -745,7 +823,7 @@ function overview(){
  if(!demo){
    line(status,'Google Календарь',health.google||'Нет данных');
    line(status,'Telegram · бот студии',health.telegram||'Нет данных');
-   el(status,'small','CRM 1.4 · Обновление экрана раз в минуту. Изменения видны после синхронизации.');
+   el(status,'small','CRM 1.5 · Обновление экрана раз в минуту. Изменения видны после синхронизации.');
    link(status,'Проверить версию на GitHub ↗','https://github.com/dmitryfogel11-sys/ni-puha-website/commits/preview-v32/');
  }
 }

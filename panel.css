@@ -100,3 +100,5 @@ body.v1 #list.overview{background:none;border:none;padding:0;overflow:visible}
 .overview article a{display:inline-block;text-decoration:underline}
 @media(max-width:800px){.daygrid{grid-template-columns:1fr}.overview .dayline{font-size:14px}}
 @media(max-width:900px){body.v1 aside nav{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}body.v1 aside nav button{min-width:62px;font-size:10px;overflow-wrap:anywhere}}
+.overview .dayline b,.overview .dayline button{white-space:nowrap;flex-shrink:0}
+@media(max-width:600px){.overview .dayline:has(button){display:grid;grid-template-columns:1fr auto}.overview .dayline:has(button) span{grid-column:1/-1}.overview .dayline:has(button) b{text-align:left}.overview .dayline button{background:#faeadd}}
