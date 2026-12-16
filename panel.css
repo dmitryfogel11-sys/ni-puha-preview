@@ -114,3 +114,28 @@ body.v1 #list.overview{background:none;border:none;padding:0;overflow:visible}
 .bounds{margin:12px 0}.bounds input{margin:0 0 0 6px;padding:6px;max-width:110px}.occupancy .dayring{margin-top:12px}.occupancy h3{clear:both;padding-top:16px}.gap{border-top:1px solid #ecd7c6;padding:10px 0}
 @media(max-width:1050px){.agenda{grid-template-columns:1fr}.weekplan{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.calnav .ranges{width:100%}.dates{gap:3px}.dates button{padding:7px 0}.dates small{font-size:10px}.hour{grid-template-columns:1fr}.hour>small{display:none}.event{display:grid;grid-template-columns:1fr auto;gap:5px}.event span{grid-row:2;grid-column:1/-1}.event small{font-size:11px}.planner .caltools>*{flex:1;font-size:12px;min-width:42%}.planner .caltools input{max-width:100%}}
+.overview .wine{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.wine .eta{order:-1;background:#ffffff21;color:#ffebcb;border-radius:20px;padding:7px 14px;font-weight:650}
+.overview .wine :is(h2,p,strong){margin:0 0 6px}
+.overview article>button:not(.dayline){margin:8px 6px 0 0}
+.loadChart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:20px 0 10px}
+.loadChart button{padding:5px 0;font-size:13px;display:grid;justify-items:center;gap:9px}
+.loadChart button:hover{background:#ffefdf}
+.loadChart button div{height:94px;width:58%;border-radius:8px;background:#faecdf;display:flex;align-items:end;overflow:hidden}
+.loadChart i{width:100%;border-radius:7px;background:linear-gradient(#c17f84,#872944)}
+.loadChart button:first-child i{background:#65132b}
+.targetDate{font:600 26px var(--serif);margin:14px 0;color:#71132e}
+.clientgrid .primary{margin:12px 0}
+.clientgrid .spread small{flex-basis:100%}
+.clientgrid button.spread{flex-wrap:wrap;text-align:left}
+@media(max-width:1100px){.loadChart button{font-size:11px}}
+@media(max-width:500px){.loadChart{gap:1px}.loadChart button{font-size:10px}.profiles .metrics b{font-size:18px}.profiles .metrics div{padding:10px}.profiles .metrics{gap:6px}}
+@media(max-width:900px){
+ body.v1 aside nav button:nth-child(5){order:-3}
+ body.v1 aside nav button:nth-child(6){order:-2}
+ body.v1 aside nav button:last-child{order:-4}
+ body.v1 aside nav button:nth-child(4){order:-1}
+ body.v1 aside nav button{min-width:55px}
+ .clientgrid article:nth-child(3){order:-1}
+ .clientgrid article:nth-child(-n+2){order:-2}
+}
