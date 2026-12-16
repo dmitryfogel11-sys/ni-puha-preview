@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s),demo=true;
 
 const pages=['Заказы','Сертификаты','Услуги и цены','Статистика'];
 const icons=['M5 4h14v17H5z M9 2h6v4H9z M8 11h8M8 16h6','M2 7h20v4H2z M4 11v10h16V11 M12 7v14 M12 7Q1 5 7 2Q11 1 12 7Q13 1 17 2Q23 5 12 7','M3 4h18v16H3z M7 9h10M7 14h6','M4 4v16h17 M9 15v-4 M14 15V5 M19 15V8'];
-let page=0,filter=0,rows=[],request=0;
+let page=6,filter=0,rows=[],request=0;
 const price=n=>n.toLocaleString('ru-RU')+' ₽';
 function el(parent,tag,text,cls){
  const n=document.createElement(tag);n.textContent=text??'';n.className=cls||'';parent.append(n);return n;
@@ -112,11 +112,12 @@ function render(){
  const search=$('input[type=search]');
  search.placeholder=page===5?'Имя, телефон или дата':'Имя или № заказа';
  search.setAttribute('aria-label',search.placeholder);
- list.classList.remove('registry','profiles');list.replaceChildren();$('#summary').replaceChildren();$('h1').textContent=page?pages[page]:'Заказы на сертификаты';
+ list.classList.remove('registry','profiles','overview');list.replaceChildren();$('#summary').replaceChildren();$('h1').textContent=page?pages[page]:'Заказы на сертификаты';
  document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',page===i));
  $('#tools').style.display=page<2?'flex':'none';
  const paid=rows.filter(r=>r.token);
  $('#add').textContent=page===4?'＋ Новая запись':'＋ Новый заказ';
+ if(page===6)return overview();
  if(page===5)return profile();
  if(page===4)return calendar();
  if(page===1)return registry(paid);
@@ -158,7 +159,7 @@ if(demo)rows=['Анна Мария M 2250','Ольга Елена L 2700','Да�
 if(demo){
  Object.assign(rows[0].details,{count:5,amount:10000});
  Object.assign(rows[4].details,{count:8,amount:15000});
- for(const r of rows.filter(r=>r.token))logDemo(r,'issue');
+ rows.filter(r=>r.token).forEach((r,i)=>{logDemo(r,'issue');r.history[0].at=new Date(Date.now()-i*172800000).toISOString().slice(0,19)});
  rows[0].used=2;logDemo(rows[0],'visit');logDemo(rows[0],'visit');
  rows[2].used=1;logDemo(rows[2],'visit');
  rows[4].expires=new Date(Date.now()+90*86400000).toISOString().slice(0,10);logDemo(rows[4],'expiry',rows[4].expires);
@@ -168,10 +169,12 @@ pages.push('Записи');icons.push('M3 5h18v16H3z M7 2v6 M17 2v6 M3 11h18 M8 
 if(location.search.includes('calendar'))page=4;
 pages.push('Клиенты');icons.push('M4 21v-2a7 6 0 0 1 16 0v2 M16 7a4 4 0 1 1-8 0a4 4 0 1 1 8 0');
 if(location.search.includes('clients'))page=5;
+pages.push('Мой день');icons.push('M3 11 12 3 21 11V21H14V14H10V21H3Z');
 pages.forEach((label,i)=>{
  const b=btn($('nav'),label,()=>{discreet=true;person=null;page=i;scope=filter=0;$('input').value='';render()});
  b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[i]+'"/></svg>');
 });
+$('nav').lastElementChild.style.order=-1;
 $('#mode').textContent=demo?'Демо · вымышленные заказы':'Локальная база';
 document.body.classList.add('v1');
 function summary(paid){
@@ -312,7 +315,7 @@ function calendar(){
 
 let directory=[],person=null;
 if(demo){
- const past=[-61,-31].map((offset,i)=>({id:100+i,label:'Мария · SET M',clock:'18:30',date:shift(today(),offset),source:'DIKIDI',status:'Был'}));
+ const past=[-100,-31].map((offset,i)=>({id:100+i,label:'Мария · SET M',clock:'18:30',date:shift(today(),offset),source:'DIKIDI',status:'Был'}));
  appointments.push(...past);
  const client={id:'01',name:'Мария',phone:'+7 ••• ••• 12 34',tg:'@maria_demo',source:'По рекомендации',referral:'Пригласила Анна · скидка на первый визит использована',note:'Удобно по будням после 18:00. Напомнить о записи накануне.',links:[{role:'recipient',ref:'4581'},{role:'buyer',ref:'4577'},...[100,101,2].map(ref=>({role:'visit',ref}))]};
  directory=[client,...['Ольга','Елена','Анна'].map((name,i)=>({id:'0'+(i+2),name,source:'DIKIDI',links:[],phone:'',tg:'',referral:'',note:''}))];
@@ -641,4 +644,111 @@ function attach(c){
 
 $('#refresh').onclick=load;
 $('input[type=search]').oninput=render;
+let period=7,hiddenMoney=false,health={},prior=null,alerts=[];
+function go(i){document.querySelectorAll('nav button')[i].click();scrollTo(0,0)}
+function observe(data){
+ const current=new Map(data.map(a=>[a.id,a.status]));
+ if(prior)for(const a of data){
+   const old=prior.get(a.id);
+   if(old!==a.status&&(a.status==='Отмена'||(!old&&a.status==='Записан')))
+     alerts.unshift((a.status==='Отмена'?'Отмена':'Новая запись')+' · '+day(a.date)+' '+a.clock);
+ }
+ alerts=alerts.slice(0,20);prior=current;
+}
+function overview(){
+ list.classList.add('overview');
+ const d=today(),clock=new Date().toLocaleTimeString('en-GB',{timeZone:'Europe/Moscow',hour:'2-digit',minute:'2-digit'});
+ const now=d+clock;
+ const future=appointments.filter(a=>a.status==='Записан'&&a.date+a.clock>=now).sort((a,b)=>(a.date+a.clock).localeCompare(b.date+b.clock));
+ const next=future[0],daily=appointments.filter(a=>a.date===d).sort((a,b)=>a.clock.localeCompare(b.clock));
+ const tools=el(list,'div','','spread');
+ el(tools,'b',day(d)+' · Москва · '+clock);
+ btn(tools,'Обновить ↻',load);
+ if(alerts.length){
+   const box=el(list,'article');
+   el(box,'b','Изменения за сеанс');
+   for(const msg of alerts)el(box,'p',msg);
+   btn(box,'Прочитано',()=>{alerts=[];render()});
+ }
+ const grid=el(list,'div','','daygrid');
+ function card(title,cls=''){
+   const box=el(grid,'article','',cls);el(box,'h2',title);return box
+ }
+ function line(box,a,b,fn){
+   const row=fn?btn(box,'',fn,'dayline'):el(box,'div','','dayline');
+   el(row,'span',a);el(row,'b',b);return row
+ }
+ function calendarDay(date){dateSelected=date;sourceSelected='Все';go(4)}
+ const hero=card('Ближайшая запись','wine');
+ el(hero,'strong',next?(next.date===d?'Сегодня':day(next.date))+' · '+next.clock:'Нет предстоящих записей');
+ el(hero,'p',next?visitCode(next)+' · '+next.source:'Проверь календарь и подключение источников');
+ btn(hero,'Открыть календарь →',()=>calendarDay(next?.date||d),'primary');
+ const cash=card('Заказы на сертификаты');
+ const pending=rows.filter(r=>!r.token);
+ const sum=arr=>arr.reduce((s,r)=>s+r.details.amount,0);
+ const money=n=>hiddenMoney?'••••':price(n);
+ line(cash,'Ожидают оплаты · '+pending.length,money(sum(pending)),()=>{go(0);filter=1;render()});
+ line(cash,'Получено за всё время',money(sum(rows.filter(r=>r.token))));
+ btn(cash,hiddenMoney?'Показать суммы':'Скрыть суммы',()=>{hiddenMoney=!hiddenMoney;render()});
+ const schedule=card('Сегодня · '+daily.length);
+ if(!daily.length)el(schedule,'p','На сегодня записей нет');
+ for(const a of daily)line(schedule,a.clock+' · '+visitCode(a),a.status+' ›',()=>editBooking(a));
+ btn(schedule,'Все записи →',()=>calendarDay(d));
+ const finance=card('Оплаты сертификатов');
+ const switches=el(finance,'div','','ranges');
+ for(const [n,label] of [[1,'День'],[7,'Неделя'],[30,'30 дней']])
+   btn(switches,label,()=>{period=n;render()},period===n?'primary':'').setAttribute('aria-pressed',period===n);
+ const dates=Array.from({length:period},(_,i)=>shift(d,i-period+1));
+ const totals=dates.map(()=>0);let count=0;
+ for(const r of rows.filter(r=>r.token)){
+   const stamp=r.history?.find(h=>h.kind==='issue')?.at;
+   if(!stamp)continue;
+   const i=dates.indexOf(new Date(stamp.replace(' ','T')+'Z').toLocaleDateString('sv-SE',{timeZone:'Europe/Moscow'}));
+   if(i>=0){totals[i]+=r.details.amount;count++}
+ }
+ const total=totals.reduce((a,b)=>a+b,0);
+ el(finance,'strong',money(total));
+ el(finance,'small','Оплат · '+count+'   /   Средний чек · '+(count?money(Math.round(total/count)):'—'));
+ if(!hiddenMoney){
+   const bars=el(finance,'div','','daybars');
+   totals.forEach((v,i)=>{
+     const bar=el(bars,'div');bar.style.height=Math.max(4,v/Math.max(1,...totals)*100)+'%';
+     bar.title=day(dates[i])+' · '+price(v);bar.setAttribute('aria-label',bar.title);
+   });
+   line(finance,day(dates[0]),day(d));
+ }
+ el(finance,'small','По дате подтверждения оплаты. Без оплат процедур в DIKIDI.');
+ const retention=card('Повторные визиты');
+ const byId=new Map(appointments.map(a=>[a.id,a]));
+ let base=0,repeat=0;
+ const groups={'20–39 дней':0,'40–59 дней':0,'60+ дней':0};
+ for(const c of directory){
+   const visits=c.links.filter(l=>l.role==='visit').map(l=>byId.get(l.ref)).filter(Boolean);
+   const completed=visits.filter(a=>a.status==='Был'&&a.date+a.clock<=now).map(a=>a.date).sort();
+   if(!completed.length)continue;
+   const age=(Date.parse(d)-Date.parse(completed.at(-1)))/86400000;
+   if(completed[0]<=shift(d,-90)){
+     base++;
+     if(completed.some(x=>x>completed[0]&&x<=shift(completed[0],90)))repeat++;
+   }
+   if(age>=20&&!visits.some(a=>a.status==='Записан'&&a.date+a.clock>=now))groups[age>=60?'60+ дней':age>=40?'40–59 дней':'20–39 дней']++;
+ }
+ const pct=base?Math.round(100*repeat/base):0;
+ const ring=el(retention,'div','','dayring');ring.style.setProperty('--pct',pct+'%');el(ring,'b',base?pct+'%':'—');
+ el(retention,'p',base?repeat+' из '+base+' вернулись в течение 90 дней':'Пока недостаточно истории');
+ el(retention,'small','Учитываем клиентов, у которых с первого связанного визита «Был» прошло 90 дней. Повторный визит считаем с другого дня.');
+ const lost=card('Без следующей записи');
+ for(const [k,v] of Object.entries(groups))line(lost,k,v+' →',()=>{segment=k;go(5)});
+ line(lost,'Записи без карточки','Сверить →',()=>{segment='Без карточки';go(5)});
+ const status=el(list,'article');
+ el(status,'b',demo?'Демо · вымышленные данные':'Подключения · с запуска сервера');
+ if(!demo){
+   line(status,'Google Календарь',health.google||'Нет данных');
+   line(status,'Telegram · бот студии',health.telegram||'Нет данных');
+   el(status,'small','CRM 1.4 · Обновление экрана раз в минуту. Изменения видны после синхронизации.');
+   link(status,'Проверить версию на GitHub ↗','https://github.com/dmitryfogel11-sys/ni-puha-website/commits/preview-v32/');
+ }
+}
+setInterval(()=>{if(page===6&&!document.hidden&&!modal.open)load()},60000);
+
 document.addEventListener('visibilitychange',()=>{if(document.hidden){discreet=true;if(page===4){if(modal.open&&info.querySelector('input:disabled')){modal.close();info.replaceChildren()}render()}}else load()});load();
